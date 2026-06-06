@@ -1,46 +1,70 @@
-/* Neon/cyber design tokens. All colours, glows, and one-off font-stack
-   references live here so components never hard-code anything visual. */
+/* FICSIT industrial design tokens.
+   Inspired by the Satisfactory in-game UI: dark charcoal metal plates,
+   orange primary, cyan secondary, mono uppercase labels. */
+
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap");
 
 :root {
-  /* Surfaces */
-  --bg-base-from: #1a0b2e;
-  --bg-base-via:  #0a0414;
-  --bg-base-to:   #06030c;
-  --bg-base:      radial-gradient(120% 70% at 0% 0%, var(--bg-base-from) 0%, var(--bg-base-via) 60%, var(--bg-base-to) 100%);
-  --bg-panel:     rgba(0, 0, 0, 0.25);
-  --surface:      rgba(8, 4, 18, 0.85);
-  --border:       #2b1748;
-  --border-soft:  rgba(124, 115, 151, 0.3);
+  /* Surfaces — gunmetal industrial */
+  --bg-base-from: #1c1c1c;
+  --bg-base-via:  #111111;
+  --bg-base-to:   #050505;
+  --bg-base:      radial-gradient(120% 80% at 50% 0%, var(--bg-base-from) 0%, var(--bg-base-via) 55%, var(--bg-base-to) 100%);
+  --bg-panel:     rgba(20, 20, 20, 0.55);
+
+  --plate-hi:     #3a3a3a;
+  --plate:        #2b2b2b;
+  --plate-lo:     #1a1a1a;
+  --plate-deep:   #0d0d0d;
+
+  --surface:      rgba(30, 30, 30, 0.92);
+  --border:       #4a4a4a;
+  --border-hi:    #5d5d5d;
+  --border-lo:    #0a0a0a;
+  --border-soft:  rgba(255, 255, 255, 0.06);
 
   /* Text */
-  --text:         #e7e3f5;
-  --text-muted:   #7c7397;
-  --text-faint:   rgba(124, 115, 151, 0.6);
+  --text:         #e8e5dc;
+  --text-muted:   #9a9690;
+  --text-faint:   rgba(154, 150, 144, 0.55);
 
-  /* Accents */
-  --accent-cyan:    #06b6d4;
-  --accent-cyan-2:  #67e8f9;
-  --accent-magenta: #c026d3;
-  --accent-magenta-2: #f0abfc;
-  --accent-amber:   #f59e0b;
-  --accent-amber-2: #fbbf24;
-  --accent-green:   #15803d;
-  --accent-green-2: #86efac;
-  --accent-sky:     #0284c7;
-  --accent-sky-2:   #38bdf8;
-  --accent-red:     #ef4444;
+  /* FICSIT accents */
+  --accent-orange:    #ff7e2a;
+  --accent-orange-2:  #ffab66;
+  --accent-orange-deep:#cf5a13;
+
+  --accent-blue:      #4fc3f7;
+  --accent-blue-2:    #8fdcff;
+
+  /* Backwards-compat aliases so legacy components keep rendering
+     while we migrate them. Map purple→orange, cyan→cyan. */
+  --accent-cyan:      #4fc3f7;
+  --accent-cyan-2:    #8fdcff;
+  --accent-magenta:   #ff7e2a;
+  --accent-magenta-2: #ffab66;
+  --accent-amber:     #f59e0b;
+  --accent-amber-2:   #fbbf24;
+  --accent-green:     #6fcf6f;
+  --accent-green-2:   #a7e5a7;
+  --accent-sky:       #4fc3f7;
+  --accent-sky-2:     #8fdcff;
+  --accent-red:       #e54444;
 
   /* Effects */
   --glow-default:  0 0 14px;
   --glow-strong:   0 0 22px;
-  --glow-hot:      0 0 22px rgba(232, 121, 249, 0.45);
+  --glow-hot:      0 0 22px rgba(255, 126, 42, 0.55);
+
+  /* Plate shading reused on title bars / sidebars / buttons */
+  --plate-bevel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.5);
 
   /* Typography */
-  --font-display:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono:     ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  /* Numeric formatting (consumers should also add font-variant-numeric: tabular-nums) */
-  --tracking-mono: 0.12em;
+  --font-display:  "Roboto Condensed", "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --font-mono:     "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --tracking-mono: 0.16em;
 }
 
 html, body, #root { height: 100%; }
@@ -50,39 +74,385 @@ body {
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-display);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Mono labels reused all over the chrome. */
+/* Subtle plate noise — sparingly used. */
+.ficsit-noise {
+  background-image:
+    repeating-linear-gradient(0deg,   transparent 0 2px, rgba(0,0,0,0.05) 2px 3px),
+    repeating-linear-gradient(90deg,  transparent 0 2px, rgba(255,255,255,0.012) 2px 3px);
+}
+
+/* Industrial mono label — uppercase, tracked, condensed. */
 .label-mono {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.62rem;
   letter-spacing: var(--tracking-mono);
   color: var(--text-muted);
   text-transform: uppercase;
 }
 
-/* Tabular-numeric numeric values reused in stats. */
+/* Tabular-numeric numbers in stats. */
 .num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Soft hover-glow used on palette items, buttons. */
-.glow-hover { transition: box-shadow 0.15s, border-color 0.15s, color 0.15s; }
-.glow-hover:hover {
-  border-color: rgba(6, 182, 212, 0.5);
-  color: var(--accent-cyan-2);
+/* FICSIT-style metal plate */
+.ficsit-plate {
+  background:
+    linear-gradient(180deg, var(--plate-hi) 0%, var(--plate) 60%, var(--plate-lo) 100%);
+  border: 1px solid var(--border);
+  border-top-color: var(--border-hi);
+  border-bottom-color: var(--border-lo);
+  box-shadow: var(--plate-bevel);
 }
 
-/* Pulsing hot border for bottleneck nodes. */
+/* FICSIT title bar — top chrome. */
+.ficsit-titlebar {
+  background:
+    linear-gradient(180deg, #2e2e2e 0%, #1f1f1f 100%);
+  border-bottom: 1px solid #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* FICSIT button — rectangular, bevelled, uppercase */
+.ficsit-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+  border: 1px solid var(--border);
+  border-top-color: var(--border-hi);
+  border-bottom-color: var(--border-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  cursor: pointer;
+  user-select: none;
+}
+.ficsit-btn:hover {
+  background: linear-gradient(180deg, #4a4a4a 0%, #353535 100%);
+  border-color: var(--accent-orange);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 12px rgba(255, 126, 42, 0.28);
+}
+.ficsit-btn:active {
+  background: linear-gradient(180deg, #232323 0%, #2c2c2c 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.ficsit-btn:disabled,
+.ficsit-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Primary CTA — orange */
+.ficsit-btn-primary {
+  background: linear-gradient(180deg, #ff8e3e 0%, #e96717 100%);
+  border-color: var(--accent-orange);
+  border-top-color: var(--accent-orange-2);
+  border-bottom-color: var(--accent-orange-deep);
+  color: #1a1208;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.ficsit-btn-primary:hover {
+  background: linear-gradient(180deg, #ffa051 0%, #ff7e2a 100%);
+  border-color: var(--accent-orange-2);
+  color: #1a1208;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 18px rgba(255, 126, 42, 0.55);
+}
+.ficsit-btn-primary:active {
+  background: linear-gradient(180deg, #cf5a13 0%, #e96717 100%);
+}
+
+/* Danger variant */
+.ficsit-btn-danger { color: #f0b8b8; }
+.ficsit-btn-danger:hover {
+  border-color: var(--accent-red);
+  color: #ffffff;
+  background: linear-gradient(180deg, #5a2a2a 0%, #3a1a1a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 12px rgba(229, 68, 68, 0.35);
+}
+
+/* Light variant — used on bright backgrounds */
+.ficsit-btn-light {
+  background: linear-gradient(180deg, #cfcfcf 0%, #a8a8a8 100%);
+  border-color: #8a8a8a;
+  border-top-color: #e0e0e0;
+  border-bottom-color: #6a6a6a;
+  color: #1a1a1a;
+}
+
+/* Mono keycap chip used inside buttons */
+.ficsit-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.05rem 0.35rem;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  color: var(--text-faint);
+}
+
+/* FICSIT select dropdown */
+.ficsit-select {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 1.6rem 0.3rem 0.7rem;
+  color: var(--text);
+  background-color: #1a1a1a;
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent-orange) 50%),
+                    linear-gradient(135deg, var(--accent-orange) 50%, transparent 50%);
+  background-position: right 0.7rem center, right 0.4rem center;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-hi);
+  border-bottom-color: var(--border-lo);
+  appearance: none;
+}
+.ficsit-select:focus {
+  outline: none;
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 1px rgba(255, 126, 42, 0.35);
+}
+
+/* FICSIT pill badge */
+.ficsit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--text-muted);
+}
+.ficsit-pill-hot {
+  border-color: var(--accent-orange);
+  background: rgba(255, 126, 42, 0.12);
+  color: var(--accent-orange-2);
+  box-shadow: 0 0 10px rgba(255, 126, 42, 0.25);
+}
+
+/* Legacy soft hover-glow (kept for components not yet migrated) */
+.glow-hover { transition: box-shadow 0.15s, border-color 0.15s, color 0.15s; }
+.glow-hover:hover {
+  border-color: rgba(255, 126, 42, 0.55);
+  color: var(--accent-orange-2);
+}
+
+/* Bottleneck pulse — now orange to match the FICSIT palette */
 @keyframes hot-pulse {
-  0%, 100% { box-shadow: 0 0 18px rgba(232, 121, 249, 0.35); }
-  50%      { box-shadow: 0 0 28px rgba(232, 121, 249, 0.6); }
+  0%, 100% { box-shadow: 0 0 18px rgba(255, 126, 42, 0.35); }
+  50%      { box-shadow: 0 0 28px rgba(255, 126, 42, 0.65); }
 }
 .node-hot {
-  border-color: var(--accent-magenta) !important;
+  border-color: var(--accent-orange) !important;
   animation: hot-pulse 2.5s ease-in-out infinite;
 }
 .node-dim {
   opacity: 0.55;
   box-shadow: none !important;
 }
+
+/* FICSIT canvas backdrop — industrial dark with subtle orange + cyan ambient glows */
+.ficsit-canvas {
+  background-color: #0d0d0d;
+  background-image:
+    radial-gradient(700px 320px at 22% 28%, rgba(79, 195, 247, 0.05), transparent 60%),
+    radial-gradient(580px 320px at 78% 72%, rgba(255, 126, 42, 0.07), transparent 60%),
+    linear-gradient(180deg, #141414 0%, #0a0a0a 100%);
+}
+
+/* React Flow control & minimap industrial overrides */
+.react-flow__controls-button {
+  background: linear-gradient(180deg, #3a3a3a, #2a2a2a) !important;
+  border-bottom: 1px solid #0a0a0a !important;
+  color: #e8e5dc !important;
+  fill: #e8e5dc !important;
+}
+.react-flow__controls-button:hover {
+  background: linear-gradient(180deg, #4a4a4a, #353535) !important;
+  color: #ff7e2a !important;
+  fill: #ff7e2a !important;
+}
+.react-flow__minimap-mask { fill: rgba(0, 0, 0, 0.65); }
+
+/* React Flow handles — small orange industrial dots */
+.react-flow__handle {
+  width: 9px !important;
+  height: 9px !important;
+  background: #2a2a2a !important;
+  border: 1.5px solid #ff7e2a !important;
+  box-shadow: 0 0 6px rgba(255, 126, 42, 0.35);
+}
+.react-flow__handle.react-flow__handle-left  { left: -5px !important; }
+.react-flow__handle.react-flow__handle-right { right: -5px !important; }
+
+/* FICSIT input / textarea — dark recessed industrial */
+.ficsit-input,
+.ficsit-textarea {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  color: var(--text);
+  padding: 0.35rem 0.55rem;
+  background: #141414;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-lo);
+  border-bottom-color: var(--border-hi);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.ficsit-input:focus,
+.ficsit-textarea:focus {
+  outline: none;
+  border-color: var(--accent-orange);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 126, 42, 0.35);
+}
+
+/* FICSIT sidebar plate — for Palette / Inspector vertical panels */
+.ficsit-sidebar {
+  background:
+    linear-gradient(180deg, #232323 0%, #1a1a1a 100%);
+  border-right: 1px solid #000;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(0, 0, 0, 0.6);
+}
+.ficsit-sidebar-right {
+  background:
+    linear-gradient(180deg, #232323 0%, #1a1a1a 100%);
+  border-left: 1px solid #000;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.04),
+    inset 1px 0 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Sidebar header — small title strip atop a sidebar */
+.ficsit-sidebar-header {
+  background: linear-gradient(180deg, #2e2e2e 0%, #1f1f1f 100%);
+  border-bottom: 1px solid #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  padding: 0.5rem 0.75rem;
+}
+
+/* Section divider — orange accent bar then text */
+.ficsit-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+.ficsit-section::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  background: var(--accent-orange);
+  box-shadow: 0 0 6px rgba(255, 126, 42, 0.5);
+}
+
+/* FICSIT footer bar — bottom chrome */
+.ficsit-footerbar {
+  background: linear-gradient(180deg, #1f1f1f 0%, #141414 100%);
+  border-top: 1px solid #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Stat cell — used in SummaryBar and Inspector grids */
+.ficsit-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.5rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+.ficsit-stat:first-child { border-left: none; }
+.ficsit-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+.ficsit-stat-value-hot {
+  color: var(--accent-orange-2);
+  text-shadow: 0 0 8px rgba(255, 126, 42, 0.5);
+}
+
+/* FICSIT palette item — draggable row */
+.ficsit-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.75rem;
+  margin: 0 0.5rem;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.015);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  cursor: grab;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.ficsit-palette-item:hover {
+  background: rgba(255, 126, 42, 0.06);
+  border-color: var(--accent-orange);
+  color: #ffffff;
+}
+.ficsit-palette-item:active { cursor: grabbing; }
+.ficsit-palette-swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+/* FICSIT wordmark — white text with orange "I" dot accents */
+.ficsit-wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.ficsit-wordmark .accent { color: var(--accent-orange); }
+.ficsit-wordmark .check  { color: var(--accent-blue); }

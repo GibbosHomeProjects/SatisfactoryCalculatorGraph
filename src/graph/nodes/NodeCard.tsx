@@ -3,26 +3,14 @@ import { useBottleneck } from "../useBottleneck";
 
 type Accent = "amber" | "sky" | "green" | "emerald" | "magenta";
 
-const ACCENT_BORDER: Record<Accent, string> = {
-  amber: "#d97706",
-  sky: "#0284c7",
-  green: "#15803d",
-  emerald: "#065f46",
-  magenta: "#c026d3",
-};
-const ACCENT_TEXT: Record<Accent, string> = {
-  amber: "#fbbf24",
-  sky: "#38bdf8",
-  green: "#86efac",
-  emerald: "#6ee7b7",
-  magenta: "#f0abfc",
-};
-const ACCENT_GLOW: Record<Accent, string> = {
-  amber: "rgba(245,158,11,0.25)",
-  sky: "rgba(56,189,248,0.25)",
-  green: "rgba(34,197,94,0.25)",
-  emerald: "rgba(16,185,129,0.25)",
-  magenta: "rgba(232,121,249,0.45)",
+/* FICSIT palette — kept under the legacy accent keys so per-node callers
+   don't need to change. "magenta" is the bottleneck/orange highlight. */
+const ACCENT: Record<Accent, { bar: string; text: string; glow: string }> = {
+  amber:    { bar: "#fbbf24", text: "#fde68a", glow: "rgba(251, 191, 36, 0.35)" },
+  sky:      { bar: "#4fc3f7", text: "#8fdcff", glow: "rgba(79, 195, 247, 0.35)" },
+  green:    { bar: "#6fcf6f", text: "#a7e5a7", glow: "rgba(111, 207, 111, 0.35)" },
+  emerald:  { bar: "#34d399", text: "#a7f3d0", glow: "rgba(52, 211, 153, 0.35)" },
+  magenta:  { bar: "#ff7e2a", text: "#ffab66", glow: "rgba(255, 126, 42, 0.45)" },
 };
 
 export function NodeCard({
@@ -48,39 +36,77 @@ export function NodeCard({
   const isHot = report.bottleneckNodeId === nodeId;
   const isDim = report.underSuppliedNodeIds.has(nodeId);
 
-  const borderColor = isHot ? ACCENT_BORDER.magenta : ACCENT_BORDER[accent];
-  const textColor = isHot ? ACCENT_TEXT.magenta : ACCENT_TEXT[accent];
-  const glow = isHot ? `0 0 22px ${ACCENT_GLOW.magenta}` : `0 0 14px ${ACCENT_GLOW[accent]}`;
+  const tone = isHot ? ACCENT.magenta : ACCENT[accent];
 
   return (
     <div
-      className={`rounded-lg text-sm ${isHot ? "node-hot" : ""} ${isDim ? "node-dim" : ""}`}
+      className={`text-sm relative ${isHot ? "node-hot" : ""} ${isDim ? "node-dim" : ""}`}
       style={{
-        background: "rgba(8,4,18,0.85)",
-        backdropFilter: "blur(8px)",
-        border: `1px solid ${borderColor}`,
-        boxShadow: glow,
-        padding: "0.6rem 0.75rem",
-        minWidth: "180px",
-        transition: "transform 0.15s, box-shadow 0.18s",
+        // Industrial plate: gunmetal gradient + bevel + left accent bar.
+        background: "linear-gradient(180deg, #2e2e2e 0%, #1f1f1f 100%)",
+        border: "1px solid #4a4a4a",
+        borderTopColor: "#5d5d5d",
+        borderBottomColor: "#0a0a0a",
+        borderLeft: `3px solid ${tone.bar}`,
+        boxShadow: [
+          "inset 0 1px 0 rgba(255,255,255,0.05)",
+          "inset 0 -1px 0 rgba(0,0,0,0.6)",
+          `0 2px 8px rgba(0,0,0,0.55)`,
+          isHot ? `0 0 18px ${tone.glow}` : "",
+        ]
+          .filter(Boolean)
+          .join(", "),
+        padding: "0.55rem 0.75rem 0.6rem 0.7rem",
+        minWidth: "190px",
         color: "var(--text)",
+        transition: "transform 0.15s, box-shadow 0.18s, border-color 0.15s",
       }}
     >
-      <div className="label-mono" style={{ color: textColor, marginBottom: "0.15rem" }}>
+      <div
+        className="label-mono"
+        style={{
+          color: tone.text,
+          marginBottom: "0.2rem",
+          fontSize: "0.58rem",
+          letterSpacing: "0.18em",
+        }}
+      >
         {type}
       </div>
-      <div style={{ fontWeight: 600, fontSize: "0.82rem", marginBottom: "0.3rem" }}>
+      <div
+        style={{
+          fontFamily: "var(--font-display)",
+          fontWeight: 700,
+          fontSize: "0.85rem",
+          letterSpacing: "0.02em",
+          marginBottom: "0.3rem",
+          color: "#ffffff",
+        }}
+      >
         {name}
       </div>
       {meta && (
-        <div className="num" style={{ fontSize: "0.66rem", opacity: 0.75, lineHeight: 1.3 }}>
+        <div
+          className="num"
+          style={{
+            fontSize: "0.66rem",
+            color: "var(--text-muted)",
+            lineHeight: 1.4,
+          }}
+        >
           {meta}
         </div>
       )}
       {rate !== undefined && (
         <div
           className="num"
-          style={{ fontSize: "0.92rem", fontWeight: 700, marginTop: "0.35rem" }}
+          style={{
+            fontSize: "0.95rem",
+            fontWeight: 700,
+            marginTop: "0.4rem",
+            color: "#ffffff",
+            letterSpacing: "0.02em",
+          }}
         >
           {rate}
         </div>
@@ -90,13 +116,13 @@ export function NodeCard({
           className="label-mono"
           style={{
             display: "inline-block",
-            marginTop: "0.3rem",
-            padding: "0.05rem 0.4rem",
-            border: `1px solid ${isHot ? "rgba(232,121,249,0.5)" : "rgba(124,115,151,0.4)"}`,
-            color: isHot ? "var(--accent-magenta-2)" : "var(--text-faint)",
-            background: isHot ? "rgba(232,121,249,0.15)" : "rgba(0,0,0,0.3)",
-            borderRadius: "3px",
+            marginTop: "0.35rem",
+            padding: "0.1rem 0.45rem",
+            border: `1px solid ${isHot ? tone.bar : "rgba(255,255,255,0.12)"}`,
+            color: isHot ? tone.text : "var(--text-faint)",
+            background: isHot ? "rgba(255, 126, 42, 0.12)" : "rgba(0, 0, 0, 0.4)",
             fontSize: "0.58rem",
+            letterSpacing: "0.14em",
           }}
         >
           {isHot ? "Bottleneck" : badge}

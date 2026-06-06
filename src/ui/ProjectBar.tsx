@@ -15,25 +15,22 @@ export default function ProjectBar() {
 
   return (
     <>
-      <header
-        className="h-10 flex items-center gap-2 px-3 text-sm shrink-0"
-        style={{ background: "rgba(0,0,0,0.35)", borderBottom: "1px solid var(--border)" }}
-      >
-        <span
-          className="label-mono"
-          style={{
-            color: "var(--accent-cyan-2)",
-            textShadow: "0 0 8px rgba(6,182,212,0.6)",
-            fontSize: "0.78rem",
-            marginRight: "0.4rem",
-          }}
-        >
-          FICSIT∥CALC
-        </span>
+      <header className="ficsit-titlebar h-12 flex items-center gap-3 px-4 shrink-0">
+        {/* Wordmark — FICSIT∥CALC with orange "I" dot accents like the in-game logo */}
+        <div className="ficsit-wordmark flex items-baseline gap-[0.18em] text-base shrink-0 mr-2">
+          <span>F</span>
+          <span className="accent">I</span>
+          <span>CS</span>
+          <span className="accent">I</span>
+          <span>T</span>
+          <span className="check mx-1">∥</span>
+          <span>CALC</span>
+        </div>
+
+        <span className="label-mono hidden md:inline">Project</span>
 
         <select
-          className="rounded px-2 py-1 glow-hover"
-          style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.08)" }}
+          className="ficsit-select"
           value={current ?? ""}
           onChange={(e) => ps.switchTo(e.target.value)}
         >
@@ -47,16 +44,16 @@ export default function ProjectBar() {
           ))}
         </select>
 
-        <ChromeButton
+        <FicsitButton
           onClick={() => {
             const name = prompt("Project name?", "New Project");
             if (name) ps.createProject(name);
           }}
         >
           New
-        </ChromeButton>
+        </FicsitButton>
 
-        <ChromeButton
+        <FicsitButton
           onClick={() => {
             if (!current) return;
             const name = prompt("New name?", projects.find((p) => p.id === current)?.name ?? "");
@@ -64,28 +61,25 @@ export default function ProjectBar() {
           }}
         >
           Rename
-        </ChromeButton>
+        </FicsitButton>
 
-        <ChromeButton onClick={() => current && ps.duplicateProject(current)}>
+        <FicsitButton onClick={() => current && ps.duplicateProject(current)}>
           Duplicate
-        </ChromeButton>
+        </FicsitButton>
 
-        <ChromeButton
-          primary
+        <FicsitButton
+          variant="primary"
           onClick={() => setPlanOpen(true)}
           title="Auto-build a chain from existing sources to a target item"
           kbd="⌘P"
         >
           Plan…
-        </ChromeButton>
+        </FicsitButton>
 
-        <ChromeButton onClick={() => exportCurrentProject()}>Export</ChromeButton>
+        <FicsitButton onClick={() => exportCurrentProject()}>Export</FicsitButton>
 
-        <label
-          className="px-2 py-1 rounded glow-hover cursor-pointer text-xs"
-          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
-        >
-          Import
+        <label className="ficsit-btn cursor-pointer">
+          <span>Import</span>
           <input
             type="file"
             accept=".json"
@@ -98,31 +92,25 @@ export default function ProjectBar() {
           />
         </label>
 
-        <ChromeButton
-          danger
+        <FicsitButton
+          variant="danger"
           onClick={() => {
             if (current && confirm("Delete this project?")) ps.deleteProject(current);
           }}
         >
           Delete
-        </ChromeButton>
+        </FicsitButton>
 
         <span className="flex-1" />
 
-        <ChromeButton kbd="⌘K" title="Command palette">
+        <FicsitButton kbd="⌘K" title="Command palette">
           ⌘K
-        </ChromeButton>
+        </FicsitButton>
 
         {hotCount > 0 && (
-          <span
-            className="text-xs px-2 py-1 rounded-full"
-            style={{
-              background: "rgba(232,121,249,0.08)",
-              border: "1px solid rgba(232,121,249,0.4)",
-              color: "var(--accent-magenta-2)",
-            }}
-          >
-            {hotCount} hot node{hotCount === 1 ? "" : "s"}
+          <span className="ficsit-pill ficsit-pill-hot">
+            <span className="num">{hotCount}</span>
+            <span>Hot Node{hotCount === 1 ? "" : "s"}</span>
           </span>
         )}
       </header>
@@ -131,57 +119,26 @@ export default function ProjectBar() {
   );
 }
 
-function ChromeButton({
+function FicsitButton({
   children,
   onClick,
-  primary,
-  danger,
+  variant,
   title,
   kbd,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
-  primary?: boolean;
-  danger?: boolean;
+  variant?: "primary" | "danger";
   title?: string;
   kbd?: string;
 }) {
-  const baseBg = primary
-    ? "linear-gradient(180deg, rgba(232,121,249,0.18), rgba(232,121,249,0.05))"
-    : danger
-      ? "rgba(220,38,38,0.15)"
-      : "rgba(255,255,255,0.04)";
-  const borderColor = primary
-    ? "rgba(232,121,249,0.5)"
-    : danger
-      ? "rgba(220,38,38,0.45)"
-      : "rgba(255,255,255,0.08)";
-  const color = primary ? "var(--accent-magenta-2)" : danger ? "#fca5a5" : "var(--text)";
-  const boxShadow = primary ? "0 0 16px rgba(232,121,249,0.2)" : "none";
-
+  const cls = ["ficsit-btn"];
+  if (variant === "primary") cls.push("ficsit-btn-primary");
+  if (variant === "danger") cls.push("ficsit-btn-danger");
   return (
-    <button
-      onClick={onClick}
-      title={title}
-      className="px-2 py-1 rounded text-xs glow-hover inline-flex items-center gap-1"
-      style={{ background: baseBg, border: `1px solid ${borderColor}`, color, boxShadow }}
-    >
+    <button onClick={onClick} title={title} className={cls.join(" ")}>
       <span>{children}</span>
-      {kbd && (
-        <span
-          className="label-mono"
-          style={{
-            background: "rgba(0,0,0,0.4)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            padding: "0.05rem 0.3rem",
-            borderRadius: "3px",
-            fontSize: "0.6rem",
-            color: "var(--text-faint)",
-          }}
-        >
-          {kbd}
-        </span>
-      )}
+      {kbd && <span className="ficsit-kbd">{kbd}</span>}
     </button>
   );
 }

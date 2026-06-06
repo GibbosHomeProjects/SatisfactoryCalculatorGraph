@@ -134,17 +134,8 @@ export default function Canvas() {
       ref={wrapperRef}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      className="flex-1 min-w-0 relative"
-      style={{
-        height: "100%",
-        backgroundColor: "#0a0414",
-        backgroundImage:
-          "radial-gradient(600px 300px at 20% 30%, rgba(6, 182, 212, 0.06), transparent 60%)," +
-          "radial-gradient(500px 300px at 80% 70%, rgba(232, 121, 249, 0.06), transparent 60%)," +
-          "linear-gradient(rgba(124, 115, 151, 0.10) 1px, transparent 1px)," +
-          "linear-gradient(90deg, rgba(124, 115, 151, 0.10) 1px, transparent 1px)",
-        backgroundSize: "auto, auto, 24px 24px, 24px 24px",
-      }}
+      className="flex-1 min-w-0 relative ficsit-canvas"
+      style={{ height: "100%" }}
     >
     <ReactFlow
       style={{ width: "100%", height: "100%" }}
@@ -158,10 +149,26 @@ export default function Canvas() {
       onNodeClick={(_, n) => selectNode(n.id)}
       onPaneClick={() => selectNode(null)}
       fitView
+      proOptions={{ hideAttribution: true }}
     >
-      <Background />
-      <Controls />
-      <MiniMap />
+      <Background gap={24} size={1} color="rgba(255,255,255,0.06)" />
+      <Controls
+        showInteractive={false}
+        style={{
+          background: "linear-gradient(180deg,#2e2e2e,#1f1f1f)",
+          border: "1px solid #4a4a4a",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.6)",
+        }}
+      />
+      <MiniMap
+        nodeColor="#ff7e2a"
+        nodeStrokeColor="#0a0a0a"
+        maskColor="rgba(0,0,0,0.65)"
+        style={{
+          background: "#111111",
+          border: "1px solid #4a4a4a",
+        }}
+      />
     </ReactFlow>
     </div>
   );
