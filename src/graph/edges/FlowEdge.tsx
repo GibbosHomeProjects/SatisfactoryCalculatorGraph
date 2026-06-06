@@ -4,12 +4,14 @@ import { useGraphStore } from "../store";
 import { useComputed } from "../useComputed";
 import type { BeltTier, PipeTier } from "@/engine/graph";
 
+/* FICSIT edge palette — orange for solids (conveyor belts),
+   cyan for fluids (pipes), green for gases. */
 function colourForForm(form?: string) {
   if (form === "fluid")
-    return { stroke: "#38bdf8", glow: "rgba(56,189,248,0.5)", chip: "rgba(56,189,248,0.5)" };
+    return { stroke: "#4fc3f7", glow: "rgba(79, 195, 247, 0.5)", chip: "#4fc3f7" };
   if (form === "gas")
-    return { stroke: "#86efac", glow: "rgba(134,239,172,0.5)", chip: "rgba(134,239,172,0.5)" };
-  return { stroke: "#06b6d4", glow: "rgba(6,182,212,0.5)", chip: "rgba(6,182,212,0.5)" };
+    return { stroke: "#6fcf6f", glow: "rgba(111, 207, 111, 0.5)", chip: "#6fcf6f" };
+  return { stroke: "#ff7e2a", glow: "rgba(255, 126, 42, 0.5)", chip: "#ff7e2a" };
 }
 
 function capacityFor(form: string | undefined, tier: BeltTier | PipeTier | undefined): number {
@@ -44,7 +46,7 @@ export default function FlowEdge(props: EdgeProps) {
   const cap = capacityFor(item?.form, edge?.tier);
   const over = rate > cap;
   const tier = edge?.tier ?? (item?.form === "fluid" || item?.form === "gas" ? "mk2" : "mk5");
-  const stroke = over ? "#ef4444" : palette.stroke;
+  const stroke = over ? "#e54444" : palette.stroke;
 
   return (
     <>
@@ -54,31 +56,41 @@ export default function FlowEdge(props: EdgeProps) {
           stroke,
           strokeWidth: over ? 3 : 2,
           filter: over
-            ? "drop-shadow(0 0 6px rgba(239,68,68,0.6))"
+            ? "drop-shadow(0 0 6px rgba(229, 68, 68, 0.6))"
             : `drop-shadow(0 0 6px ${palette.glow})`,
         }}
       />
       <EdgeLabelRenderer>
         <div
-          className="num text-xs"
           style={{
             position: "absolute",
             transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
-            background: "rgba(8,4,18,0.9)",
-            color: over ? "#fca5a5" : "var(--text)",
-            border: `1px solid ${over ? "rgba(239,68,68,0.5)" : palette.chip}`,
-            padding: "0.12rem 0.4rem",
-            borderRadius: "4px",
-            boxShadow: `0 0 8px ${over ? "rgba(239,68,68,0.25)" : palette.glow}`,
+            // FICSIT chip: dark plate with accent border
+            background: "linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 100%)",
+            color: over ? "#ffaaaa" : "var(--text)",
+            border: `1px solid ${over ? "#e54444" : palette.chip}`,
+            borderTop: `1px solid rgba(255,255,255,0.08)`,
+            padding: "0.18rem 0.45rem",
+            boxShadow: [
+              "inset 0 1px 0 rgba(255,255,255,0.06)",
+              "0 2px 6px rgba(0,0,0,0.5)",
+              `0 0 6px ${over ? "rgba(229,68,68,0.3)" : palette.glow}`,
+            ].join(", "),
+            fontFamily: "var(--font-display)",
             fontSize: "0.66rem",
+            fontWeight: 600,
+            letterSpacing: "0.02em",
             pointerEvents: "all",
             display: "inline-flex",
             alignItems: "center",
-            gap: "0.25rem",
+            gap: "0.35rem",
           }}
         >
           <span>
-            {item?.displayName ?? edge?.itemId} · {rate.toFixed(0)}/min
+            {item?.displayName ?? edge?.itemId}
+            <span className="num" style={{ marginLeft: "0.3rem", color: over ? "#ffaaaa" : "#ffffff" }}>
+              {rate.toFixed(0)}/min
+            </span>
           </span>
           {over && <span title={`Exceeds ${tier} capacity (${cap}/min)`}>⚠</span>}
           {edge && hasSiblings && (
@@ -92,13 +104,13 @@ export default function FlowEdge(props: EdgeProps) {
                 const v = parseFloat(ev.target.value);
                 if (v > 0) updateEdgeSplitRatio(edge.id, v);
               }}
+              className="num"
               style={{
                 width: "2.8rem",
-                background: "rgba(0,0,0,0.5)",
-                color: "var(--text-faint)",
+                background: "#111111",
+                color: "var(--text)",
                 border: `1px solid ${palette.chip}`,
-                borderRadius: "3px",
-                padding: "0 0.2rem",
+                padding: "0 0.25rem",
                 fontSize: "0.66rem",
                 textAlign: "center",
               }}
@@ -108,11 +120,12 @@ export default function FlowEdge(props: EdgeProps) {
             <select
               className="label-mono"
               style={{
-                background: "rgba(0,0,0,0.5)",
-                color: "var(--text-faint)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: "3px",
-                padding: "0 0.2rem",
+                background: "#111111",
+                color: "var(--text)",
+                border: `1px solid ${palette.chip}`,
+                padding: "0 0.25rem",
+                textTransform: "uppercase",
+                appearance: "none",
               }}
               value={tier}
               onChange={(e) => updateEdgeTier(edge.id, e.target.value as BeltTier | PipeTier)}
