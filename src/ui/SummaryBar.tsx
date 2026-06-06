@@ -31,34 +31,37 @@ export default function SummaryBar() {
   }
 
   return (
-    <footer
-      className="h-8 flex items-center gap-4 px-3 text-xs num shrink-0"
-      style={{
-        background: "rgba(0,0,0,0.35)",
-        borderTop: "1px solid var(--border)",
-      }}
-    >
-      <SummaryCell k="Raw">
-        {rawCells.length === 0
-          ? "—"
-          : rawCells.map((c, i) => (
-              <span key={i} className="ml-1">
-                {c.k} {c.v}
-                {i < rawCells.length - 1 ? " ·" : ""}
-              </span>
-            ))}
+    <footer className="ficsit-footerbar h-9 flex items-center px-2 shrink-0">
+      <SummaryCell k="Raw Inputs">
+        {rawCells.length === 0 ? (
+          <span style={{ color: "var(--text-faint)" }}>—</span>
+        ) : (
+          rawCells.map((c, i) => (
+            <span key={i} className="ml-1">
+              {c.k} <span className="num">{c.v}</span>
+              {i < rawCells.length - 1 ? " ·" : ""}
+            </span>
+          ))
+        )}
       </SummaryCell>
-      <SummaryCell k="Power">{sum.totalPowerMW.toFixed(1)} MW</SummaryCell>
-      <SummaryCell k="Points">{sum.totalPointsPerMin.toFixed(0)}/min</SummaryCell>
+      <SummaryCell k="Power">
+        <span className="num">{sum.totalPowerMW.toFixed(1)}</span>
+        <span style={{ color: "var(--text-muted)", marginLeft: "0.25rem", fontSize: "0.7rem" }}>
+          MW
+        </span>
+      </SummaryCell>
+      <SummaryCell k="Points">
+        <span className="num">{sum.totalPointsPerMin.toFixed(0)}</span>
+        <span style={{ color: "var(--text-muted)", marginLeft: "0.25rem", fontSize: "0.7rem" }}>
+          /min
+        </span>
+      </SummaryCell>
       <span className="flex-1" />
       {hotText && (
-        <SummaryCell k="Hot" hot>
-          <span
-            style={{ color: "var(--accent-magenta-2)", textShadow: "0 0 8px rgba(232,121,249,0.4)" }}
-          >
-            {hotText}
-          </span>
-        </SummaryCell>
+        <span className="ficsit-pill ficsit-pill-hot" style={{ marginRight: "0.4rem" }}>
+          <span>Hot</span>
+          <span style={{ color: "var(--accent-orange-2)" }}>{hotText}</span>
+        </span>
       )}
     </footer>
   );
@@ -74,14 +77,14 @@ function SummaryCell({
   hot?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="ficsit-stat">
       <span
         className="label-mono"
-        style={{ color: hot ? "var(--accent-magenta-2)" : "var(--text-muted)" }}
+        style={{ color: hot ? "var(--accent-orange-2)" : "var(--text-muted)" }}
       >
         {k}
       </span>
-      <span style={{ color: "var(--text)", fontWeight: 600 }}>{children}</span>
+      <span className="ficsit-stat-value">{children}</span>
     </span>
   );
 }

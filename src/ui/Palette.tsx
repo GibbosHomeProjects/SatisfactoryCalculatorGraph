@@ -3,61 +3,56 @@ const SECTIONS: { label: string; items: { kind: string; label: string; color: st
     label: "Sources",
     items: [
       { kind: "miner", label: "Miner", color: "#fbbf24" },
-      { kind: "water-extractor", label: "Water Extractor", color: "#38bdf8" },
-      { kind: "oil-pump", label: "Oil Pump", color: "#38bdf8" },
-      { kind: "resource-well", label: "Resource Well", color: "#86efac" },
+      { kind: "water-extractor", label: "Water Extractor", color: "#4fc3f7" },
+      { kind: "oil-pump", label: "Oil Pump", color: "#4fc3f7" },
+      { kind: "resource-well", label: "Resource Well", color: "#6fcf6f" },
     ],
   },
   {
     label: "Process",
-    items: [{ kind: "machine", label: "Machine", color: "#67e8f9" }],
+    items: [{ kind: "machine", label: "Machine", color: "#4fc3f7" }],
   },
   {
     label: "Output",
     items: [
-      { kind: "sink", label: "AWESOME Sink", color: "#f0abfc" },
-      { kind: "output", label: "Output", color: "#6ee7b7" },
+      { kind: "sink", label: "AWESOME Sink", color: "#ff7e2a" },
+      { kind: "output", label: "Output", color: "#6fcf6f" },
     ],
   },
 ];
 
 export default function Palette() {
   return (
-    <aside
-      className="w-44 overflow-auto"
-      style={{
-        background: "rgba(0,0,0,0.25)",
-        borderRight: "1px solid var(--border)",
-        padding: "0.6rem 0.4rem",
-      }}
-    >
+    <aside className="ficsit-sidebar w-48 overflow-auto flex flex-col">
+      <div className="ficsit-sidebar-header">
+        <div className="ficsit-wordmark text-xs flex items-baseline gap-[0.14em]">
+          <span>NODE</span>
+          <span className="accent">·</span>
+          <span>CATALOG</span>
+        </div>
+        <div className="label-mono" style={{ fontSize: "0.55rem", marginTop: "0.25rem" }}>
+          Drag onto canvas
+        </div>
+      </div>
+
       {SECTIONS.map((section) => (
-        <div key={section.label} className="mb-3">
-          <div className="label-mono" style={{ padding: "0.4rem 0.4rem 0.25rem" }}>
-            {section.label}
+        <div key={section.label} className="pb-2">
+          <div className="ficsit-section">
+            <span className="label-mono" style={{ color: "var(--text)", fontSize: "0.65rem" }}>
+              {section.label}
+            </span>
           </div>
           {section.items.map((it) => (
             <div
               key={it.kind}
-              className="cursor-grab text-sm rounded glow-hover flex items-center gap-2"
-              style={{
-                padding: "0.4rem 0.55rem",
-                border: "1px solid transparent",
-                marginBottom: "0.2rem",
-              }}
+              className="ficsit-palette-item"
               draggable
               onDragStart={(e) => e.dataTransfer.setData("application/x-satcalc-kind", it.kind)}
             >
               <span
                 aria-hidden
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 2,
-                  background: it.color,
-                  color: it.color,
-                  boxShadow: "0 0 6px currentColor",
-                }}
+                className="ficsit-palette-swatch"
+                style={{ background: it.color }}
               />
               {it.label}
             </div>
